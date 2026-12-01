@@ -69,3 +69,11 @@ test('empty markdown response is reported', () => withCli((run) => {
   expect(result.status).toBe(1);
   expect(result.stderr).toContain('API returned an empty markdown field');
 }));
+
+test.skipIf(process.platform !== 'darwin')('prints the markdown even when the clipboard write fails', () => withCli((run, dir) => {
+  writeFileSync(join(dir, 'pbcopy'), '#!/bin/sh\nexit 1\n');
+  const result = run([url]);
+  expect(result.status).toBe(0);
+  expect(result.stdout).toContain(markdown);
+  expect(result.stderr).toContain('Could not copy to the clipboard');
+}));

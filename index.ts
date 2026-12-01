@@ -76,10 +76,18 @@ function readUrlFile(filePath: string): string {
 async function run(url: string): Promise<void> {
   console.log('\x1b[90m  Converting...\x1b[0m');
   const result = await convertUrl(url);
-  setClipboard(result.markdown);
   const title = result.title ?? 'YouTube Video';
+  // The markdown is printed whether or not the clipboard works (no GUI session
+  // over ssh, a sandboxed shell), so a fetched result is never lost.
+  let copied = true;
+  try {
+    setClipboard(result.markdown);
+  } catch (err) {
+    copied = false;
+    console.error(`  \x1b[33mCould not copy to the clipboard: ${err instanceof Error ? err.message : err}\x1b[0m`);
+  }
   console.log('');
-  console.log(`  \x1b[32mCopied to clipboard!\x1b[0m  \x1b[90m${title}\x1b[0m`);
+  console.log(copied ? `  \x1b[32mCopied to clipboard!\x1b[0m  \x1b[90m${title}\x1b[0m` : `  \x1b[90m${title}\x1b[0m`);
   console.log('');
   console.log(`\x1b[90m  ${result.markdown}\x1b[0m`);
   console.log('');
