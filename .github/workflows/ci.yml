@@ -14,7 +14,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun test
       - run: bun build index.ts --target=bun --outdir="$RUNNER_TEMP/youtube-to-markdown-build"
-      - run: bash -n install.sh youtube-to-markdown
+      - run: for f in install.sh youtube-to-markdown; do bash -n "$f"; done
   windows:
     runs-on: windows-latest
     steps:
